@@ -11,7 +11,7 @@ This project uses GitHub Pages for the website and Cloudflare R2 for full-resolu
 5. Open the bucket's **Settings → Public access** and enable the managed `r2.dev` public URL for initial testing.
 6. Copy the full public base URL shown by Cloudflare. It looks like `https://pub-....r2.dev`. Do not add a trailing slash.
 
-The `r2.dev` endpoint is rate-limited and intended for development/testing. Before promoting a widely used public archive, connect a domain you control to the bucket (for example `assets.yourdomain.example`) and use that domain as the asset base URL instead.
+Your current public development URL is `https://pub-37082d9f5b794288b09c74739e7b3b60.r2.dev`. The project uses this as its default image base URL. The `r2.dev` endpoint is rate-limited and intended for development/testing. Before promoting a widely used public archive, connect a domain you control to the bucket (for example `assets.yourdomain.example`) and override the asset base URL with that domain.
 
 ## B. Create a limited-scope R2 API token
 
@@ -88,16 +88,14 @@ The policy permits GET/HEAD from:
 - `http://localhost:8000`
 - `http://127.0.0.1:8000`
 
-If the website later moves to a custom domain, add that exact origin to `AllowedOrigins`.
+If the website later moves to a custom domain, add that exact origin to `AllowedOrigins`. The R2 endpoint itself is already configured as the default in `tools/csv_to_json.py`; to change it, pass `--asset-base-url "https://your-assets-domain"` or set `PUBLIC_ASSET_BASE_URL`.
 
 ## G. Generate the website catalogue
 
-Set the public R2 base URL copied in step A, then generate the website JSON:
+The converter already knows your current public R2 URL. Generate the website JSON with:
 
 ```powershell
-$env:PUBLIC_ASSET_BASE_URL = "https://pub-REPLACE-ME.r2.dev"
 py tools/csv_to_json.py
-Remove-Item Env:PUBLIC_ASSET_BASE_URL
 ```
 
 This creates `data/photos.json`, with public thumbnail and original URLs. Preview locally with `py -m http.server 8000` and open [http://localhost:8000](http://localhost:8000). Check several images, map pins and the download button. If images display but downloads fail, re-check the R2 CORS policy.
