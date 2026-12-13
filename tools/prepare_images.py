@@ -5,6 +5,7 @@ Original image files are never modified. WebP thumbnails are written to the GitH
 """
 import argparse
 import csv
+import re
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -15,6 +16,7 @@ def main():
     parser.add_argument("--source", required=True, help="Folder containing the original anaglyph images")
     parser.add_argument("--thumbnails", default="assets/thumbnails", help="Output folder for GitHub Pages WebP thumbnails")
     parser.add_argument("--csv", default="metadata-template.csv", help="Metadata CSV to create")
+    parser.add_argument("--r2-prefix", default="", help="Optional R2 object prefix. Leave empty when originals are stored at the bucket root.")
     parser.add_argument("--overwrite", action="store_true", help="Replace an existing CSV")
     parser.add_argument("--max-width", type=int, default=720)
     parser.add_argument("--max-height", type=int, default=540)
@@ -31,7 +33,14 @@ def main():
     if args.max_width < 1 or args.max_height < 1 or not 1 <= args.quality <= 100:
         parser.error("Thumbnail dimensions must be positive and quality must be 1–100.")
 
-    images = sorted(p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
+    def natural_key(path):
+        value = path.relative_to(source).as_posix().lower()
+        return [int(part) if part.isdigit() else part for part in re.split(r"(\\d+)", value)]
+
+    images = sorted(
+        (p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED),
+        key=natural_key
+    )
     if not images:
         parser.error(f"No supported images found in {source}")
 
@@ -70,7 +79,7 @@ def main():
             "description": "",
             "keywords": "",
             "thumbnail": (Path(args.thumbnails) / thumb_relative).as_posix().replace("\\", "/"),
-            "original_key": "originals/" + relative.as_posix()
+            "original_key": "/".join(part for part in [args.r2_prefix.strip("/"), relative.as_posix()] if part)
         })
         print(f"[{len(records)}/{len(images)}] Thumbnail: {relative}")
 
@@ -87,7 +96,9 @@ def main():
     print(f"Prepared: {len(records)} thumbnails")
     print(f"Original images: {original_bytes / 1_000_000_000:.3f} GB ({original_bytes / 1_000_000:.1f} MB)")
     print(f"Generated GitHub Pages thumbnails: {thumbnail_bytes / 1_000_000:.1f} MB")
-    print(f"Originals to upload to R2: {original_bytes / 1_000_000_000:.3f} GB")
+    print(f"Originals already stored in R2: {original_bytes / 1_000_000_000:.3f} GB")
+    prefix_label = args.r2_prefix.strip("/") or "(bucket root)"
+    print(f"R2 object prefix: {prefix_label}")
     print(f"Thumbnail site size (must remain below GitHub Pages 1 GB published-site limit): {thumbnail_bytes / 1_000_000_000:.3f} GB")
     print(f"CSV written: {csv_path}")
     print(f"Thumbnail folder: {thumb_root}")
