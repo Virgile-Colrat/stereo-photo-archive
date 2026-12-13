@@ -89,8 +89,9 @@ function renderGallery() {
 function showPhoto(id) {
   const photo = photos.find((item) => item.id === id);
   if (!photo) return;
-  const image = photo.image
-    ? `<img src="${escapeHTML(photo.image)}" alt="${escapeHTML(photo.title || photo.id)}">`
+  const preview = photo.thumbnail || photo.image;
+  const image = preview
+    ? `<img src="${escapeHTML(preview)}" alt="${escapeHTML(photo.title || photo.id)}">`
     : '<div class="placeholder">◎</div>';
   const fields = [
     ["Date", photo.date],
