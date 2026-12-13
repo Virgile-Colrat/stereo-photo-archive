@@ -180,7 +180,7 @@ document.querySelectorAll(".tab").forEach((button) => button.addEventListener("c
   if (mapSelected && !map && window.L) {
     map = L.map("map").setView([46.5, 2.5], 5);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors"
+      attribution: "&copy; Contributeurs OpenStreetMap"
     }).addTo(map);
     markerLayer = L.layerGroup().addTo(map);
     updateMapMarkers(filteredPhotos());
