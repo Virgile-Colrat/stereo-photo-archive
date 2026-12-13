@@ -24,7 +24,7 @@ function searchableText(photo) {
 async function init() {
   try {
     const response = await fetch("data/photos.json");
-    if (!response.ok) throw new Error(`Catalogue could not be loaded (HTTP ${response.status}).`);
+    if (!response.ok) throw new Error(`Le catalogue n’a pas pu être chargé (HTTP ${response.status}).`);
     photos = await response.json();
     buildFilters();
     renderGallery();
@@ -62,11 +62,11 @@ function renderGallery() {
     const image = photo.thumbnail
       ? `<img loading="lazy" src="${escapeHTML(photo.thumbnail)}" alt="${escapeHTML(photo.title || photo.id)}">`
       : '<div class="placeholder" aria-hidden="true">◎</div>';
-    return `<article class="photo-card" data-id="${escapeHTML(photo.id)}" tabindex="0" role="button" aria-label="Open ${escapeHTML(photo.title || photo.id)}">
+    return `<article class="photo-card" data-id="${escapeHTML(photo.id)}" tabindex="0" role="button" aria-label="Ouvrir ${escapeHTML(photo.title || photo.id)}">
       <div class="thumb">${image}</div>
       <div class="card-meta">
         <h3>${escapeHTML(photo.title || photo.id)}</h3>
-        <p>${escapeHTML([photo.date, photo.location].filter(Boolean).join(" · ") || "Historical stereoscopic photograph")}</p>
+        <p>${escapeHTML([photo.date, photo.location].filter(Boolean).join(" · ") || "Photographie stéréoscopique historique")}</p>
         <div class="chips">${keywordsFor(photo).slice(0, 3).map((tag) => `<span class="chip">${escapeHTML(tag)}</span>`).join("")}</div>
       </div>
     </article>`;
@@ -95,20 +95,20 @@ function showPhoto(id) {
     : '<div class="placeholder">◎</div>';
   const fields = [
     ["Date", photo.date],
-    ["Location", photo.location],
-    ["Original slide inscription", photo.inscription],
+    ["Lieu", photo.location],
+    ["Inscription sur la diapositive originale", photo.inscription],
     ["Description", photo.description],
-    ["Location precision", photo.location_precision]
+    ["Précision de la localisation", ({ exact: "Exacte", approximate: "Approximative", region: "Régionale", unknown: "Inconnue" })[photo.location_precision] || photo.location_precision]
   ];
   $("dialog-content").innerHTML = `<div class="detail-layout">
     <div class="detail-image">${image}</div>
     <div class="detail-info">
-      <p class="eyebrow">ARCHIVE ITEM · ${escapeHTML(photo.id)}</p>
+      <p class="eyebrow">PHOTOGRAPHIE D’ARCHIVE · ${escapeHTML(photo.id)}</p>
       <h2>${escapeHTML(photo.title || photo.id)}</h2>
       ${fields.filter(([, value]) => value).map(([label, value]) =>
         `<dl><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></dl>`).join("")}
       <div class="chips">${keywordsFor(photo).map((tag) => `<span class="chip">${escapeHTML(tag)}</span>`).join("")}</div>
-      ${photo.image ? `<button class="download" id="download-original" type="button">Download full-resolution original ↓</button>` : "<p>Full-resolution file not added yet.</p>"}
+      ${photo.image ? `<button class="download" id="download-original" type="button">Télécharger l’original en pleine résolution ↓</button>` : "<p>Le fichier en pleine résolution n’a pas encore été ajouté.</p>"}
       ${hasCoordinates(photo) ? '<div id="detail-map" class="detail-map" aria-label="Photo location map"></div>' : ""}
     </div>
   </div>`;
@@ -124,7 +124,7 @@ function showPhoto(id) {
           return;
         }
         downloadButton.disabled = true;
-        downloadButton.textContent = "Preparing download…";
+        downloadButton.textContent = "Préparation du téléchargement…";
         try {
           const response = await fetch(photo.image, { mode: "cors" });
           if (!response.ok) throw new Error(`Download request failed (HTTP ${response.status}).`);
@@ -138,11 +138,11 @@ function showPhoto(id) {
           anchor.click();
           anchor.remove();
           setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-          downloadButton.textContent = "Download started ✓";
+          downloadButton.textContent = "Téléchargement lancé ✓";
         } catch (error) {
           directOpenFallback = true;
           downloadButton.disabled = false;
-          downloadButton.textContent = "Open original image instead ↗";
+          downloadButton.textContent = "Ouvrir l’image originale ↗";
         }
       });
     }
@@ -154,7 +154,7 @@ function showPhoto(id) {
       const detailMap = L.map(detailMapElement, { scrollWheelZoom: false, attributionControl: true })
         .setView([Number(photo.latitude), Number(photo.longitude)], photo.location_precision === "exact" ? 13 : 8);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors"
+        attribution: "&copy; Contributeurs OpenStreetMap"
       }).addTo(detailMap);
       L.marker([Number(photo.latitude), Number(photo.longitude)]).addTo(detailMap);
     }
