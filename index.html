@@ -1,39 +1,38 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A public archive of historical stereoscopic photographs.">
-  <title>Stereoscopic Photo Archive</title>
+  <meta name="description" content="Une collection publique de photographies stéréoscopiques historiques de George Ariste Gignoux.">
+  <title>Collection stéréoscopique de George Ariste Gignoux</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#"><span class="mark">◎</span> Stereoscopic Archive</a>
-    <p class="tagline">A collection of historical photographs in 3D</p>
+    <a class="wordmark" href="#"><span class="mark">◎</span> Collection d’images stéréoscopiques de George Ariste Gignoux</a>
+    <p class="tagline">Une collection de photographies historiques en 3D</p>
   </header>
   <main>
     <section class="intro">
-      <p class="eyebrow">DIGITAL PHOTOGRAPHIC COLLECTION</p>
-      <h1>Discover the past<br><em>one image at a time.</em></h1>
-      <p class="intro-copy">Explore historical stereoscopic photographs by place, period and subject. Open an image for its story or download the full-resolution anaglyph.</p>
+      <h1>Collection d’images stéréoscopiques de George Ariste Gignoux</h1>
+      <p class="intro-copy">Explorez des photographies stéréoscopiques historiques par lieu, période et sujet. Ouvrez une image pour en découvrir l’histoire ou télécharger l’anaglyphe en pleine résolution.</p>
     </section>
-    <section class="toolbar" aria-label="Search and filters">
-      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search places, subjects, inscriptions…" autocomplete="off"></label>
-      <select id="keyword-filter" aria-label="Filter by keyword"><option value="">All themes</option></select>
-      <select id="date-filter" aria-label="Filter by date"><option value="">All dates</option></select>
-      <button id="clear-filters" class="text-button" type="button">Clear filters</button>
+    <section class="toolbar" aria-label="Recherche et filtres">
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Rechercher un lieu, un sujet, une inscription…" autocomplete="off"></label>
+      <select id="keyword-filter" aria-label="Filtrer par thème"><option value="">Tous les thèmes</option></select>
+      <select id="date-filter" aria-label="Filtrer par date"><option value="">Toutes les dates</option></select>
+      <button id="clear-filters" class="text-button" type="button">Effacer les filtres</button>
     </section>
-    <section class="view-tabs" aria-label="Choose archive view">
-      <button class="tab active" data-view="gallery" type="button">Gallery <span id="photo-count"></span></button>
-      <button class="tab" data-view="map" type="button">Map</button>
+    <section class="view-tabs" aria-label="Choisir le mode d’affichage">
+      <button class="tab active" data-view="gallery" type="button">Galerie <span id="photo-count"></span></button>
+      <button class="tab" data-view="map" type="button">Carte</button>
     </section>
-    <section id="gallery-view"><div id="gallery" class="gallery" aria-live="polite"></div><p id="empty-state" class="empty-state" hidden>No photographs match your search.</p></section>
-    <section id="map-view" hidden><div id="map" role="application" aria-label="Map of photograph locations"></div><p class="map-note">Only photographs with recorded coordinates appear on the map. Approximate locations are labelled in their details.</p></section>
+    <section id="gallery-view"><div id="gallery" class="gallery" aria-live="polite"></div><p id="empty-state" class="empty-state" hidden>Aucune photographie ne correspond à votre recherche.</p></section>
+    <section id="map-view" hidden><div id="map" role="application" aria-label="Carte des lieux des photographies"></div><p class="map-note">Seules les photographies associées à des coordonnées apparaissent sur la carte. Les localisations approximatives sont indiquées dans leur fiche.</p></section>
   </main>
-  <footer><span>Stereoscopic Archive</span><span>Historical photographs · Anaglyph editions</span></footer>
-  <dialog id="photo-dialog" class="photo-dialog"><button id="close-dialog" class="close-button" aria-label="Close" type="button">×</button><div id="dialog-content"></div></dialog>
+  <footer><span>Collection stéréoscopique</span><span>Photographies historiques · Éditions anaglyphes</span></footer>
+  <dialog id="photo-dialog" class="photo-dialog"><button id="close-dialog" class="close-button" aria-label="Fermer" type="button">×</button><div id="dialog-content"></div></dialog>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
