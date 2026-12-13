@@ -15,7 +15,7 @@ SUPPORTED = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp"}
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, help="Folder containing the original anaglyph images")
-    parser.add_argument("--thumbnails", default="r2-upload/thumbnails", help="Output folder for generated WebP thumbnails")
+    parser.add_argument("--thumbnails", default="assets/thumbnails", help="Output folder for GitHub Pages WebP thumbnails")
     parser.add_argument("--csv", default="metadata-template.csv", help="Metadata CSV to create")
     parser.add_argument("--overwrite", action="store_true", help="Replace an existing CSV")
     parser.add_argument("--max-width", type=int, default=720)
@@ -71,7 +71,7 @@ def main():
             "inscription": "",
             "description": "",
             "keywords": "",
-            "thumbnail_key": "thumbnails/" + thumb_relative.as_posix(),
+            "thumbnail": (Path(args.thumbnails) / thumb_relative).as_posix().replace("\\", "/"),
             "original_key": "originals/" + relative.as_posix()
         })
         print(f"[{len(records)}/{len(images)}] Thumbnail: {relative}")
@@ -88,8 +88,9 @@ def main():
     print(f"Found: {len(images)} images")
     print(f"Prepared: {len(records)} thumbnails")
     print(f"Original images: {original_bytes / 1_000_000_000:.3f} GB ({original_bytes / 1_000_000:.1f} MB)")
-    print(f"Generated thumbnails: {thumbnail_bytes / 1_000_000:.1f} MB")
-    print(f"Combined R2 storage estimate: {(original_bytes + thumbnail_bytes) / 1_000_000_000:.3f} GB")
+    print(f"Generated GitHub Pages thumbnails: {thumbnail_bytes / 1_000_000:.1f} MB")
+    print(f"Originals to upload to R2: {original_bytes / 1_000_000_000:.3f} GB")
+    print(f"Thumbnail site size (must remain below GitHub Pages 1 GB published-site limit): {thumbnail_bytes / 1_000_000_000:.3f} GB")
     print(f"CSV written: {csv_path}")
     print(f"Thumbnail folder: {thumb_root}")
     if len(records) != len(images):
