@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Generate web thumbnails and a metadata CSV from a folder of originals.
 
-Original image files are never modified. The CSV records R2 object keys:
-  originals/<relative-path>
-  thumbnails/<relative-path-with-.webp>
+Original image files are never modified. WebP thumbnails are written to the GitHub Pages site; original object keys are recorded for R2.
 """
 import argparse
 import csv
@@ -78,7 +76,7 @@ def main():
 
     columns = ["id", "title", "date", "location", "latitude", "longitude",
                "location_precision", "inscription", "description", "keywords",
-               "thumbnail_key", "original_key"]
+               "thumbnail", "original_key"]
     with csv_path.open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=columns)
         writer.writeheader()
