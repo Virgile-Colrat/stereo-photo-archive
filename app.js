@@ -107,11 +107,45 @@ function showPhoto(id) {
       ${fields.filter(([, value]) => value).map(([label, value]) =>
         `<dl><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></dl>`).join("")}
       <div class="chips">${keywordsFor(photo).map((tag) => `<span class="chip">${escapeHTML(tag)}</span>`).join("")}</div>
-      ${photo.image ? `<a class="download" href="${escapeHTML(photo.image)}" download>Download full-resolution image ↓</a>` : "<p>Full-resolution file not added yet.</p>"}
+      ${photo.image ? `<button class="download" id="download-original" type="button">Download full-resolution original ↓</button>` : "<p>Full-resolution file not added yet.</p>"}
       ${hasCoordinates(photo) ? '<div id="detail-map" class="detail-map" aria-label="Photo location map"></div>' : ""}
     </div>
   </div>`;
   $("photo-dialog").showModal();
+
+  if (photo.image) {
+    const downloadButton = $("download-original");
+    if (downloadButton) {
+      let directOpenFallback = false;
+      downloadButton.addEventListener("click", async () => {
+        if (directOpenFallback) {
+          window.open(photo.image, "_blank", "noopener");
+          return;
+        }
+        downloadButton.disabled = true;
+        downloadButton.textContent = "Preparing download…";
+        try {
+          const response = await fetch(photo.image, { mode: "cors" });
+          if (!response.ok) throw new Error(`Download request failed (HTTP ${response.status}).`);
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          const fallbackName = photo.id + ".jpg";
+          anchor.href = objectUrl;
+          anchor.download = photo.download_filename || decodeURIComponent(new URL(photo.image).pathname.split("/").pop()) || fallbackName;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+          downloadButton.textContent = "Download started ✓";
+        } catch (error) {
+          directOpenFallback = true;
+          downloadButton.disabled = false;
+          downloadButton.textContent = "Open original image instead ↗";
+        }
+      });
+    }
+  }
 
   if (hasCoordinates(photo)) {
     const detailMapElement = $("detail-map");
