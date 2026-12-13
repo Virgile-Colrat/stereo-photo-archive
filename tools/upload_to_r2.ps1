@@ -34,6 +34,7 @@ $env:RCLONE_CONFIG_R2_ACCESS_KEY_ID = $accessKey
 $env:RCLONE_CONFIG_R2_SECRET_ACCESS_KEY = $secret
 $env:RCLONE_CONFIG_R2_ENDPOINT = "https://$AccountId.r2.cloudflarestorage.com"
 $env:RCLONE_CONFIG_R2_REGION = "auto"
+$env:RCLONE_CONFIG_R2_NO_CHECK_BUCKET = "true"
 
 try {
     Write-Host ""
@@ -53,6 +54,7 @@ try {
     Remove-Item Env:RCLONE_CONFIG_R2_SECRET_ACCESS_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:RCLONE_CONFIG_R2_ENDPOINT -ErrorAction SilentlyContinue
     Remove-Item Env:RCLONE_CONFIG_R2_REGION -ErrorAction SilentlyContinue
+    Remove-Item Env:RCLONE_CONFIG_R2_NO_CHECK_BUCKET -ErrorAction SilentlyContinue
     Remove-Item Env:RCLONE_CONFIG_R2_TYPE -ErrorAction SilentlyContinue
     Remove-Item Env:RCLONE_CONFIG_R2_PROVIDER -ErrorAction SilentlyContinue
     $secret = $null
