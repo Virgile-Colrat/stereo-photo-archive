@@ -1,0 +1,36 @@
+[
+  {
+    "id": "EXAMPLE-001",
+    "title": "Example historical photograph",
+    "date": "Circa 1910",
+    "location": "Replace with the location written on the slide",
+    "latitude": null,
+    "longitude": null,
+    "location_precision": "unknown",
+    "inscription": "Transcribe the original slide inscription here",
+    "description": "Replace this demonstration record with information about the photograph.",
+    "keywords": [
+      "Architecture",
+      "Street scene"
+    ],
+    "thumbnail": "",
+    "image": ""
+  },
+  {
+    "id": "EXAMPLE-002",
+    "title": "Another example photograph",
+    "date": "Unknown",
+    "location": "Unknown",
+    "latitude": null,
+    "longitude": null,
+    "location_precision": "unknown",
+    "inscription": "",
+    "description": "",
+    "keywords": [
+      "Portrait",
+      "People"
+    ],
+    "thumbnail": "",
+    "image": ""
+  }
+]
