@@ -38,7 +38,7 @@ py -m pip install Pillow
 Clone the repository and run from its root:
 
 ```powershell
-py tools/prepare_images.py --source "D:\Your\Anaglyphs" --overwrite
+py tools/prepare_images.py --source "D:\Your\all_images" --overwrite
 ```
 
 The script:
