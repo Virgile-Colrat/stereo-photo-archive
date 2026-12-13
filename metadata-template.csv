@@ -1,0 +1,2 @@
+id,title,date,location,latitude,longitude,location_precision,inscription,description,keywords,thumbnail,image
+EXAMPLE-001,Example historical photograph,Circa 1910,Location from slide,,,,unknown,Original inscription,Short description,Architecture;Street scene,assets/thumbnails/EXAMPLE-001.jpg,assets/originals/EXAMPLE-001.jpg
