@@ -1,50 +1,56 @@
 # Cloudflare R2 setup (Windows)
 
-This project uses GitHub Pages for the website and Cloudflare R2 for full-resolution originals and thumbnails. R2 credentials are used only on your own computer; **never commit API keys, secrets, or rclone configuration files to GitHub**.
+The archive uses:
+- **GitHub Pages** for the website, JSON catalogue, and lightweight WebP thumbnails.
+- **Cloudflare R2 Standard** for full-resolution original anaglyphs only.
 
-## A. Create the R2 bucket
+This keeps routine gallery browsing off R2. R2 Class B operations are therefore mainly used when a visitor deliberately downloads an original.
 
-1. Open the [Cloudflare dashboard](https://dash.cloudflare.com/).
-2. Choose **Storage & databases → R2 object storage**.
-3. Complete the R2 subscription activation if prompted. R2 has a monthly free allowance, but usage beyond it is billable.
-4. Create a Standard storage bucket named `stereo-photo-archive`.
-5. Open the bucket's **Settings → Public access** and enable the managed `r2.dev` public URL for initial testing.
-6. Copy the full public base URL shown by Cloudflare. It looks like `https://pub-....r2.dev`. Do not add a trailing slash.
+Never commit R2 API keys, secrets, or rclone configuration files to GitHub.
 
-Your current public development URL is `https://pub-37082d9f5b794288b09c74739e7b3b60.r2.dev`. The project uses this as its default image base URL. The `r2.dev` endpoint is rate-limited and intended for development/testing. Before promoting a widely used public archive, connect a domain you control to the bucket (for example `assets.yourdomain.example`) and override the asset base URL with that domain.
+## A. Bucket and public URL
+
+The configured bucket is `stereo-photo-archive`, in Western Europe. Its current public development URL is:
+
+`https://pub-37082d9f5b794288b09c74739e7b3b60.r2.dev`
+
+The catalogue generator uses this as its default original-image host. The managed `r2.dev` endpoint is rate-limited and intended for development/testing. Before a widely used public launch, connect a domain you control to the bucket and change the default URL in `tools/csv_to_json.py` or pass `--asset-base-url`.
 
 ## B. Create a limited-scope R2 API token
 
-1. In R2, open **Manage R2 API Tokens**.
+1. In the Cloudflare dashboard, open **R2 → Manage R2 API Tokens**.
 2. Create a token with **Object Read & Write** permissions, restricted to the `stereo-photo-archive` bucket.
 3. Copy the Access Key ID and Secret Access Key when shown. The secret may only be shown once.
-4. Find your Cloudflare Account ID in the dashboard URL or account overview.
+4. The Cloudflare Account ID for this bucket is the account identifier shown in the R2 S3 API endpoint. Do not confuse it with the secret key.
 
-The upload script prompts for the access key and reads the secret as a masked PowerShell input. It temporarily sets process environment variables and removes them at the end. Never paste either key into ChatGPT, GitHub, the CSV, or a source file.
+The upload script prompts for the access key and reads the secret as masked PowerShell input. It temporarily sets process environment variables and removes them at the end. Never paste either key into ChatGPT, GitHub, the CSV, or a source file.
 
-## C. Prepare your image folder
+## C. Prepare thumbnails and the metadata CSV
 
-Install Python 3, then install Pillow:
+Install Python 3 and Pillow:
 
 ```powershell
 py -m pip install Pillow
 ```
 
-Install rclone from [rclone.org/downloads](https://rclone.org/downloads/) and make sure `rclone` works from PowerShell:
-
-```powershell
-rclone version
-```
-
-Run the image-preparation tool from the repository root. Replace the sample path with the folder containing your original anaglyph images:
+Clone the repository and run from its root:
 
 ```powershell
 py tools/prepare_images.py --source "D:\Your\Anaglyphs" --overwrite
 ```
 
-This scans JPG, PNG, WebP, TIFF and BMP images recursively, leaves originals unchanged, creates 720×540 maximum WebP thumbnails in `r2-upload\thumbnails`, and writes a CSV row for every readable image. The CSV records future R2 object keys in `thumbnail_key` and `original_key`.
+The script:
+- scans JPG, PNG, WebP, TIFF and BMP images recursively;
+- leaves original files unchanged;
+- creates maximum 720×540 WebP thumbnails in `assets/thumbnails/`;
+- creates a metadata CSV with one row per readable image;
+- measures original storage size (for R2) and thumbnail size (for GitHub Pages).
 
-The `--overwrite` option replaces the sample metadata CSV. Do not use it after you have started entering captions unless you have backed up your filled-in CSV.
+The thumbnail files are **not uploaded to R2**. They are served as static site assets by GitHub Pages, so thumbnail views do not consume R2 Class B operations.
+
+GitHub Pages has a 1 GB maximum published-site size and a soft 100 GB/month bandwidth limit. Check the reported thumbnail total before adding all thumbnails to the repository. If the total approaches 1 GB, stop and choose a different thumbnail host before committing them.
+
+The `--overwrite` option replaces the sample metadata CSV. Do not use it after entering descriptions unless you have backed up your filled-in CSV.
 
 ## D. Fill in the metadata
 
@@ -53,63 +59,89 @@ Open `metadata-template.csv` in Excel or LibreOffice. Fill in:
 - `location`: transcribe the slide's wording, then use a modern place name if you can identify it;
 - `latitude` and `longitude`: coordinates only when sufficiently confident;
 - `location_precision`: `exact`, `approximate`, `region`, or `unknown`;
-- `inscription`: the original wording, preserving spelling;
+- `inscription`: original wording, preserving spelling;
 - `description`: a short explanation of the scene;
 - `keywords`: semicolon-separated themes, for example `Architecture;Tramway;Street scene`.
 
-Do not fill uncertain coordinates just to make every photograph appear on the map. A place name without coordinates is still searchable. Do not change `thumbnail_key` or `original_key`; they match the upload paths.
+Do not fill uncertain coordinates just to make every photograph appear on the map. A place name without coordinates is still searchable.
 
-## E. Upload originals and thumbnails
+Do not change the `thumbnail` or `original_key` columns; they match the prepared files and R2 object keys.
+
+## E. Upload full-resolution originals to R2
+
+Install [rclone for Windows](https://rclone.org/downloads/) and verify it works:
+
+```powershell
+rclone version
+```
 
 Run from the repository root (replace the account ID):
 
 ```powershell
-.\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -ThumbnailsDirectory ".\r2-upload\thumbnails" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
+.\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
 ```
 
 If PowerShell blocks the script, run it for this session using:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -ThumbnailsDirectory ".\r2-upload\thumbnails" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
 ```
 
-Enter the Access Key ID and Secret Access Key when prompted. The script uploads into `originals/<relative path>` and `thumbnails/<relative path>.webp`. It copies files without deleting anything from R2.
+Enter the Access Key ID and Secret Access Key when prompted. Originals are uploaded into `originals/<relative path>`. The script copies files and does not delete anything from the source folder or R2.
+
+Each ordinary original upload is a Class A `PutObject` operation. Multipart uploads and remote listing/check operations may add some operations, but a one-time collection of 2,000 images is far below the 1 million monthly Class A allowance in normal circumstances.
 
 ## F. Configure browser access (CORS)
 
-Configure CORS after the first object has been uploaded (Cloudflare's CORS setup requires a bucket with at least one object). The website uses browser `fetch()` to download full-resolution files from R2; this cross-origin request requires CORS.
+The website downloads original files using browser `fetch()`, which requires CORS.
 
-1. Open the bucket's **Settings → CORS Policy**.
-2. Select the JSON editor.
-3. Copy the contents of the repository's `r2-cors.json` and save the policy.
+1. Upload at least one original to the bucket.
+2. In the bucket, open **Settings → CORS Policy**.
+3. Select the JSON editor.
+4. Copy the contents of `r2-cors.json` and save.
 
 The policy permits GET/HEAD from:
 - `https://virgile-colrat.github.io`
 - `http://localhost:8000`
 - `http://127.0.0.1:8000`
 
-If the website later moves to a custom domain, add that exact origin to `AllowedOrigins`. The R2 endpoint itself is already configured as the default in `tools/csv_to_json.py`; to change it, pass `--asset-base-url "https://your-assets-domain"` or set `PUBLIC_ASSET_BASE_URL`.
+If the site moves to a custom domain, add that exact origin to `AllowedOrigins`.
 
-## G. Generate the website catalogue
+## G. Generate and preview the catalogue
 
-The converter already knows your current public R2 URL. Generate the website JSON with:
+The R2 public URL is already the default in `tools/csv_to_json.py`. After filling the CSV, run:
 
 ```powershell
 py tools/csv_to_json.py
 ```
 
-This creates `data/photos.json`, with public thumbnail and original URLs. Preview locally with `py -m http.server 8000` and open [http://localhost:8000](http://localhost:8000). Check several images, map pins and the download button. If images display but downloads fail, re-check the R2 CORS policy.
+This creates `data/photos.json`. Thumbnail links point to GitHub Pages paths; original links point to R2.
 
-## H. Publish updates to GitHub
+Preview:
 
-Commit these files to the repository:
-- the completed `metadata-template.csv`;
+```powershell
+py -m http.server 8000
+```
+
+Open [http://localhost:8000](http://localhost:8000). Check several thumbnails, map pins and original download buttons.
+
+## H. Publish the thumbnails and catalogue
+
+Commit the following to GitHub:
+- `assets/thumbnails/`;
+- completed `metadata-template.csv`;
 - regenerated `data/photos.json`.
 
-Do not commit full-resolution originals, the `r2-upload` staging folder, R2 keys, or credentials. Once committed, the GitHub Pages workflow automatically publishes the updated catalogue.
+Do not commit full-resolution originals, R2 keys/secrets, or local rclone configuration. GitHub Pages automatically updates when the main branch changes.
 
-## Storage and cost
+## R2 operations: how this design keeps usage low
 
-Cloudflare's Standard R2 free allowance currently includes 10 GB-month storage, 1 million Class A operations and 10 million Class B operations per month, with no egress fees. Usage above free allowances is billable. Check the [current R2 pricing](https://developers.cloudflare.com/r2/pricing/) before publishing or inviting lots of visitors.
+- Class A includes uploads (`PutObject`), copies and listings.
+- Class B includes reads (`GetObject`) and object checks (`HeadObject`).
+- This design keeps gallery thumbnails on GitHub Pages, not R2.
+- The photo detail view shows the thumbnail; the original is fetched from R2 only when a visitor clicks Download.
+- Each original download generally causes one R2 Class B GET request.
 
-A bucket's root URL does not provide a directory listing. The website catalogue contains the object URLs, so visitors navigate through the archive rather than browsing the bucket listing.
+Standard R2 includes 1 million Class A and 10 million Class B operations per month. Operation overages are billed in rounded million-request units, so monitor usage rather than intentionally exceeding the allowance. See [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
+
+R2 has no bucket-level hard monthly Class A/Class B stop switch. Cloudflare budget alerts are notifications, not automatic R2 shutdown controls. Monitor **Bucket → Metrics** for Class A and Class B counts.
