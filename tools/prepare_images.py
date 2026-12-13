@@ -35,7 +35,7 @@ def main():
 
     def natural_key(path):
         value = path.relative_to(source).as_posix().lower()
-        return [int(part) if part.isdigit() else part for part in re.split(r"(\\d+)", value)]
+        return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", value)]
 
     images = sorted(
         (p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED),
