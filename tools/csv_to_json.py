@@ -32,7 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", default="metadata-template.csv", help="Input CSV")
     parser.add_argument("--output", default="data/photos.json", help="Output JSON")
-    parser.add_argument("--asset-base-url", default=os.environ.get("PUBLIC_ASSET_BASE_URL", ""),
+    parser.add_argument("--asset-base-url", default=os.environ.get("PUBLIC_ASSET_BASE_URL", "https://pub-37082d9f5b794288b09c74739e7b3b60.r2.dev"),
                         help="Public R2 base URL, e.g. https://pub-xxxx.r2.dev")
     args = parser.parse_args()
 
