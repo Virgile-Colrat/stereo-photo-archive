@@ -1,0 +1,11 @@
+# Local thumbnail staging area; uploaded separately to Cloudflare R2
+r2-upload/
+
+# Never commit credentials or local environment files
+.env
+.env.*
+rclone.conf
+r2-credentials.json
+
+# Keep full-resolution source archives out of the website repository
+private-originals/
