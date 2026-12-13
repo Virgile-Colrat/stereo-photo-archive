@@ -39,6 +39,8 @@ def main():
 
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     records = []
+    original_bytes = 0
+    thumbnail_bytes = 0
     for index, image_path in enumerate(images, start=1):
         relative = image_path.relative_to(source)
         thumb_relative = relative.with_suffix(".webp")
@@ -51,6 +53,8 @@ def main():
                 if image.mode not in ("RGB", "RGBA"):
                     image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
                 image.save(thumb_path, "WEBP", quality=args.quality, method=6)
+            original_bytes += image_path.stat().st_size
+            thumbnail_bytes += thumb_path.stat().st_size
         except Exception as exc:
             print(f"SKIP {relative}: {exc}")
             continue
@@ -83,6 +87,9 @@ def main():
     print()
     print(f"Found: {len(images)} images")
     print(f"Prepared: {len(records)} thumbnails")
+    print(f"Original images: {original_bytes / 1_000_000_000:.3f} GB ({original_bytes / 1_000_000:.1f} MB)")
+    print(f"Generated thumbnails: {thumbnail_bytes / 1_000_000:.1f} MB")
+    print(f"Combined R2 storage estimate: {(original_bytes + thumbnail_bytes) / 1_000_000_000:.3f} GB")
     print(f"CSV written: {csv_path}")
     print(f"Thumbnail folder: {thumb_root}")
     if len(records) != len(images):
