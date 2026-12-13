@@ -34,7 +34,7 @@ Open http://localhost:8000.
 
 ## Typical photo import workflow
 1. Install Pillow: `py -m pip install Pillow`.
-2. Run `py tools/prepare_images.py --source "D:\Your\Anaglyphs" --overwrite` to create WebP thumbnails in `assets/thumbnails/` and a metadata CSV.
+2. Run `py tools/prepare_images.py --source "D:\Your\all_images" --overwrite` to create WebP thumbnails in `assets/thumbnails/` and a metadata CSV.
 3. Check the thumbnail-size report against GitHub Pages' 1 GB published-site limit; its monthly bandwidth limit is soft at 100 GB.
 4. Fill in dates, locations, original slide inscriptions, descriptions, coordinates (only when known) and semicolon-separated keywords.
 5. Upload full-resolution originals to R2 using `tools/upload_to_r2.ps1`.
