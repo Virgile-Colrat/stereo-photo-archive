@@ -3,35 +3,42 @@
 A public digital archive for historical stereoscopic anaglyph photographs.
 
 ## Features
-- Responsive photo gallery
+- Responsive photographic gallery
 - Search titles, descriptions, inscriptions, locations and keywords
 - Theme and year filters
 - Interactive map for photographs with known coordinates
-- Individual photo details and full-resolution download links
+- Individual photo details and full-resolution download buttons
 - CSV-to-JSON metadata conversion helper
+- Bulk thumbnail preparation and Cloudflare R2 uploader for Windows
+
+## Project setup guides
+- [GitHub Pages deployment](docs/GITHUB_PAGES_SETUP.md)
+- [Cloudflare R2 image storage and bulk upload](docs/CLOUDFLARE_R2_SETUP.md)
 
 ## Run locally
 Requires Python 3. From the repository root:
 
-```bash
-python -m http.server 8000
+```powershell
+py -m http.server 8000
 ```
 
 Open http://localhost:8000.
 
-## Add photographs
-1. Place web-sized thumbnails in `assets/thumbnails/`.
-2. Keep full-resolution originals in object storage for the finished public archive. For a small prototype, local files can be placed in `assets/originals/`.
-3. Add one row per photograph to `metadata-template.csv`.
-4. Separate multiple keywords with semicolons (example: `Architecture;Street scene;Transport`).
-5. Run `python tools/csv_to_json.py` to regenerate `data/photos.json`.
+## Typical photo import workflow
+1. Install Pillow: `py -m pip install Pillow`.
+2. Run `py tools/prepare_images.py --source "D:\Your\Anaglyphs" --overwrite` to create WebP thumbnails and a metadata CSV.
+3. Fill in the date, location, original inscription, description, coordinates (only when known) and semicolon-separated keywords.
+4. Upload originals and thumbnails to R2 using `tools/upload_to_r2.ps1`.
+5. Set `PUBLIC_ASSET_BASE_URL` to the public R2 bucket URL and run `py tools/csv_to_json.py`.
+6. Commit `metadata-template.csv` and `data/photos.json` to GitHub. Do not commit full-resolution originals or API credentials.
 
-Each record supports an ID, title, date, location, coordinates, location precision, original slide inscription, description, keywords, thumbnail path and original-image URL.
+See the setup guides for the full process.
 
-Use `exact`, `approximate`, `region` or `unknown` for location precision. Leave coordinates empty if unknown; never invent a precise location from an ambiguous inscription.
+## Metadata guidance
+Use `exact`, `approximate`, `region`, or `unknown` for `location_precision`. Leave coordinates empty if unknown. Preserve the wording from the original glass slide in `inscription`; a searchable normalized place can go in `location`. Do not invent exact dates or coordinates.
 
-## Hosting
-The site is static and can be deployed to Cloudflare Pages or GitHub Pages. Keep large originals outside this Git repository. Measure the collection before selecting permanent object storage. Free storage allowances are limited; unlimited full-resolution public hosting with guaranteed zero cost is not realistic.
+## Storage
+The Git repository contains site code and metadata only. Photographs are stored separately in Cloudflare R2. R2's free Standard allowance is limited; see the [current pricing](https://developers.cloudflare.com/r2/pricing/). The managed `r2.dev` public endpoint is rate-limited and intended for testing, not as the long-term production endpoint.
 
 ## Rights
-Before publishing, check the rights status of the historic photographs and modern scans/edits. Choose a reuse licence only when you have the right to do so.
+Before making the collection public or assigning a reuse licence, check the rights status of the historic photographs and modern scans/edits.
