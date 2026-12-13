@@ -16,14 +16,16 @@ The configured bucket is `stereo-photo-archive`, in Western Europe. Its current 
 
 The catalogue generator uses this as its default original-image host. The managed `r2.dev` endpoint is rate-limited and intended for development/testing. Before a widely used public launch, connect a domain you control to the bucket and change the default URL in `tools/csv_to_json.py` or pass `--asset-base-url`.
 
-## B. Create a limited-scope R2 API token
+## B. Existing originals (already uploaded)
 
-1. In the Cloudflare dashboard, open **R2 → Manage R2 API Tokens**.
-2. Create a token with **Object Read & Write** permissions, restricted to the `stereo-photo-archive` bucket.
-3. Copy the Access Key ID and Secret Access Key when shown. The secret may only be shown once.
-4. The Cloudflare Account ID for this bucket is the account identifier shown in the R2 S3 API endpoint. Do not confuse it with the secret key.
+Your current R2 bucket has the original files directly at its root:
+- `image_1.jpg`
+- `image_2.jpg`
+- and so on.
 
-The upload script prompts for the access key and reads the secret as masked PowerShell input. It temporarily sets process environment variables and removes them at the end. Never paste either key into ChatGPT, GitHub, the CSV, or a source file.
+**Do not upload them again.** The thumbnail-preparation script will generate matching object keys from the local filenames, so `image_1.jpg` in your local folder maps to the root-level `image_1.jpg` object in R2.
+
+You do not need an R2 API token for the catalogue-generation steps below. Create a limited-scope token only if you later need to upload additional originals using the optional `tools/upload_to_r2.ps1` script. Never paste R2 credentials into ChatGPT, GitHub, the CSV, or a source file.
 
 ## C. Prepare thumbnails and the metadata CSV
 
@@ -65,31 +67,13 @@ Open `metadata-template.csv` in Excel or LibreOffice. Fill in:
 
 Do not fill uncertain coordinates just to make every photograph appear on the map. A place name without coordinates is still searchable.
 
-Do not change the `thumbnail` or `original_key` columns; they match the prepared files and R2 object keys.
+Do not change the `thumbnail` or `original_key` columns; they match the prepared files and R2 object keys. Because the R2 objects are at the bucket root, `original_key` should be just the filename, e.g. `image_1.jpg`, not `originals/image_1.jpg`. The preparation script now sorts `image_1.jpg`, `image_2.jpg`, `image_10.jpg` in natural numeric order.
 
-## E. Upload full-resolution originals to R2
+## E. Optional: upload more originals later
 
-Install [rclone for Windows](https://rclone.org/downloads/) and verify it works:
+Your current originals are already in R2, so skip this section for the current import.
 
-```powershell
-rclone version
-```
-
-Run from the repository root (replace the account ID):
-
-```powershell
-.\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
-```
-
-If PowerShell blocks the script, run it for this session using:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\upload_to_r2.ps1 -OriginalsDirectory "D:\Your\Anaglyphs" -BucketName "stereo-photo-archive" -AccountId "YOUR_CLOUDFLARE_ACCOUNT_ID"
-```
-
-Enter the Access Key ID and Secret Access Key when prompted. Originals are uploaded into `originals/<relative path>`. The script copies files and does not delete anything from the source folder or R2.
-
-Each ordinary original upload is a Class A `PutObject` operation. Multipart uploads and remote listing/check operations may add some operations, but a one-time collection of 2,000 images is far below the 1 million monthly Class A allowance in normal circumstances.
+For future additions, install [rclone for Windows](https://rclone.org/downloads/), create a bucket-restricted Object Read & Write API token, and use the provided uploader. The uploader currently writes under `originals/`; if you want to keep future objects at the bucket root, upload them through the Cloudflare dashboard or adjust the script's destination before running it.
 
 ## F. Configure browser access (CORS)
 
