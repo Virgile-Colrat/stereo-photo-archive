@@ -96,7 +96,7 @@ def main():
     print(f"Prepared: {len(records)} thumbnails")
     print(f"Original images: {original_bytes / 1_000_000_000:.3f} GB ({original_bytes / 1_000_000:.1f} MB)")
     print(f"Generated GitHub Pages thumbnails: {thumbnail_bytes / 1_000_000:.1f} MB")
-    print(f"Originals already stored in R2: {original_bytes / 1_000_000_000:.3f} GB")
+    print(f"Local originals mapped to R2 object keys (not remotely verified): {original_bytes / 1_000_000_000:.3f} GB")
     prefix_label = args.r2_prefix.strip("/") or "(bucket root)"
     print(f"R2 object prefix: {prefix_label}")
     print(f"Thumbnail site size (must remain below GitHub Pages 1 GB published-site limit): {thumbnail_bytes / 1_000_000_000:.3f} GB")
