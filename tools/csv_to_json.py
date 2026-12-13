@@ -52,7 +52,9 @@ def main():
             if not photo_id:
                 continue
             try:
-                thumbnail = public_url(row.get("thumbnail_key") or row.get("thumbnail"), args.asset_base_url)
+                thumbnail = (row.get("thumbnail") or "").strip()
+                if not thumbnail.startswith(("http://", "https://")):
+                    thumbnail = thumbnail.lstrip("./")
                 image = public_url(row.get("original_key") or row.get("image"), args.asset_base_url)
             except ValueError as exc:
                 parser.error(str(exc))
